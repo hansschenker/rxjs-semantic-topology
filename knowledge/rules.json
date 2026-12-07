@@ -1,0 +1,370 @@
+{
+  "schemaVersion": "0.1.0",
+  "scope": "Curated prototype: explicit variants are a small subset. Missing rule means unresolved, not impossible. Expressions are schematic, not executable code.",
+  "variants": [
+    {
+      "id": "count-buffer",
+      "strategy": "BND.Count",
+      "topology": "Buffering",
+      "implementation": "bufferCount",
+      "input": "first-order",
+      "output": "arrays",
+      "required": [
+        "n"
+      ],
+      "optional": [
+        "idx"
+      ],
+      "preconditions": [
+        "n is a positive integer; start interval positive if provided"
+      ],
+      "expression": "bufferCount(n, idx?)",
+      "obligations": [
+        "Groups emit on close; remaining nonempty groups may emit on completion."
+      ]
+    },
+    {
+      "id": "count-window",
+      "strategy": "BND.Count",
+      "topology": "Windowing",
+      "implementation": "windowCount",
+      "input": "first-order",
+      "output": "higher-order",
+      "required": [
+        "n"
+      ],
+      "optional": [
+        "idx"
+      ],
+      "preconditions": [
+        "n is a positive integer; start interval positive if provided"
+      ],
+      "expression": "windowCount(n, idx?)",
+      "obligations": [
+        "Each inner window is emitted on open; connect in time to observe its values."
+      ]
+    },
+    {
+      "id": "merge-map",
+      "strategy": "CON.Overlap",
+      "topology": "Dynamic Expansion",
+      "implementation": "mergeMap",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "sel"
+      ],
+      "optional": [
+        "max"
+      ],
+      "preconditions": [
+        "max, if supplied, is a positive integer or Infinity"
+      ],
+      "expression": "mergeMap(sel, max?)",
+      "obligations": [
+        "Admit up to capacity; queue at capacity; drain on outer completion.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "merge-all",
+      "strategy": "CON.Overlap",
+      "topology": "Flattening",
+      "implementation": "mergeAll",
+      "input": "higher-order",
+      "output": "first-order",
+      "required": [],
+      "optional": [
+        "max"
+      ],
+      "preconditions": [
+        "max, if supplied, is a positive integer or Infinity"
+      ],
+      "expression": "mergeAll(max?)",
+      "obligations": [
+        "Admit up to capacity; queue at capacity; drain on outer completion.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "switch-map",
+      "strategy": "CON.Latest",
+      "topology": "Dynamic Expansion",
+      "implementation": "switchMap",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "sel"
+      ],
+      "optional": [],
+      "preconditions": [],
+      "expression": "switchMap(sel)",
+      "obligations": [
+        "Unsubscribe previous inner before connecting latest; outer completion waits for active inner.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "switch-all",
+      "strategy": "CON.Latest",
+      "topology": "Flattening",
+      "implementation": "switchAll",
+      "input": "higher-order",
+      "output": "first-order",
+      "required": [],
+      "optional": [],
+      "preconditions": [],
+      "expression": "switchAll()",
+      "obligations": [
+        "Unsubscribe previous inner before connecting latest; outer completion waits for active inner.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "concat-map",
+      "strategy": "CON.Queue",
+      "topology": "Dynamic Expansion",
+      "implementation": "concatMap",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "sel"
+      ],
+      "optional": [],
+      "preconditions": [],
+      "expression": "concatMap(sel)",
+      "obligations": [
+        "Queue; connect one inner at a time; advance on completion.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "concat-all",
+      "strategy": "CON.Queue",
+      "topology": "Flattening",
+      "implementation": "concatAll",
+      "input": "higher-order",
+      "output": "first-order",
+      "required": [],
+      "optional": [],
+      "preconditions": [],
+      "expression": "concatAll()",
+      "obligations": [
+        "Queue; connect one inner at a time; advance on completion.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "exhaust-map",
+      "strategy": "CON.Ignore",
+      "topology": "Dynamic Expansion",
+      "implementation": "exhaustMap",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "sel"
+      ],
+      "optional": [],
+      "preconditions": [],
+      "expression": "exhaustMap(sel)",
+      "obligations": [
+        "Reject new work while active; rejected outer values do not invoke projection.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "exhaust-all",
+      "strategy": "CON.Ignore",
+      "topology": "Flattening",
+      "implementation": "exhaustAll",
+      "input": "higher-order",
+      "output": "first-order",
+      "required": [],
+      "optional": [],
+      "preconditions": [],
+      "expression": "exhaustAll()",
+      "obligations": [
+        "Reject new work while active; rejected outer values do not invoke projection.",
+        "Physical cancellation depends on teardown."
+      ]
+    },
+    {
+      "id": "project",
+      "strategy": "VAL.Project",
+      "topology": "Transformation",
+      "implementation": "map",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "fn"
+      ],
+      "optional": [],
+      "preconditions": [
+        "Projection return type matches downstream input"
+      ],
+      "expression": "map(fn)",
+      "obligations": [
+        "Invoke projection per accepted source next; errors terminate."
+      ]
+    },
+    {
+      "id": "select",
+      "strategy": "VAL.Select",
+      "topology": "Transformation",
+      "implementation": "filter",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "fn"
+      ],
+      "optional": [],
+      "preconditions": [
+        "Predicate returns a Boolean-compatible result"
+      ],
+      "expression": "filter(fn)",
+      "obligations": [
+        "Forward selected values without modifying payload."
+      ]
+    },
+    {
+      "id": "accumulate",
+      "strategy": "VAL.Accumulate",
+      "topology": "Transformation",
+      "implementation": "scan",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "fn",
+        "val"
+      ],
+      "optional": [],
+      "preconditions": [
+        "Seeded variant; reducer returns accumulator type"
+      ],
+      "expression": "scan(fn, val)",
+      "obligations": [
+        "Emit updated state per source next; seed alone is not emitted."
+      ]
+    },
+    {
+      "id": "quiet-time",
+      "strategy": "TIM.Quiet",
+      "topology": "Transformation",
+      "implementation": "debounceTime",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "dt"
+      ],
+      "optional": [
+        "sched"
+      ],
+      "preconditions": [
+        "Nonnegative finite duration; choose scheduler"
+      ],
+      "expression": "debounceTime(dt, sched?)",
+      "obligations": [
+        "Emit pending latest after quiet period; flush on normal completion; discard on error."
+      ]
+    },
+    {
+      "id": "terminate",
+      "strategy": "LIF.Terminate",
+      "topology": "Transformation",
+      "implementation": "takeUntil",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "sig$"
+      ],
+      "optional": [],
+      "preconditions": [
+        "Notifier is an ObservableInput"
+      ],
+      "expression": "takeUntil(sig$)",
+      "obligations": [
+        "Notifier next completes output; notifier completion alone does not stop source."
+      ]
+    },
+    {
+      "id": "replay",
+      "strategy": "SHR.Replay",
+      "topology": "Distribution",
+      "implementation": "shareReplay",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [
+        "n",
+        "conn"
+      ],
+      "optional": [
+        "dt",
+        "sched"
+      ],
+      "preconditions": [
+        "Select buffer size, refCount explicitly; dt/sched mean replay windowTime/timestamp provider, not scheduling delivery"
+      ],
+      "expression": "shareReplay({bufferSize:n, refCount:conn, windowTime:dt?, scheduler:sched?})",
+      "obligations": [
+        "One upstream while shared; reset on error, retain on success; refCount true disconnects on last unsubscribe while active."
+      ]
+    },
+    {
+      "id": "live",
+      "strategy": "SHR.Live",
+      "topology": "Distribution",
+      "implementation": "share",
+      "input": "first-order",
+      "output": "first-order",
+      "required": [],
+      "optional": [
+        "dist",
+        "conn"
+      ],
+      "preconditions": [
+        "Live-only standard Subject; custom connector or reset policy requires separate review"
+      ],
+      "expression": "share()",
+      "obligations": [
+        "Default resets on error, completion and zero refCount."
+      ]
+    }
+  ],
+  "composition": [
+    {
+      "id": "linear",
+      "left": "T*",
+      "right": "T*",
+      "condition": "Actual TypeScript output assignable to input; roles and protocol compatible.",
+      "result": "Connect descriptions in a pipeline; check timing and teardown."
+    },
+    {
+      "id": "expand-flatten",
+      "left": "(R*)*",
+      "right": "(R*)*",
+      "condition": "Higher-order output consumed by appropriate flattening policy.",
+      "result": "First-order R*; map+flatten is not generally behaviorally equivalent to fused mapping (projection timing and rejection differ)."
+    },
+    {
+      "id": "combine-distribute",
+      "left": "R*",
+      "right": "R*",
+      "condition": "Combination output is one Observable; sharing configured explicitly.",
+      "result": "N→1 then runtime 1→N."
+    },
+    {
+      "id": "state-share",
+      "left": "Model*",
+      "right": "Model*",
+      "condition": "Reducer pure, sharing lifetime explicitly selected.",
+      "result": "Shared state; scan seed not emitted until input, add startWith if needed."
+    },
+    {
+      "id": "feedback",
+      "left": "Model*",
+      "right": "Action*",
+      "condition": "Explicit model-to-action effect/adapter; guard self-triggering loops; choose scheduling and termination.",
+      "result": "Cycle; not a valid direct type connection without an adapter."
+    }
+  ]
+}
